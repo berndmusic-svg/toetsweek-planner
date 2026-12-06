@@ -63,7 +63,7 @@
   /* ---------- ui helpers ---------- */
   const $ = (sel, el = document) => el.querySelector(sel);
   const view = $("#view");
-  let tab = "vandaag";
+  let tab = "vakken";
 
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -101,42 +101,6 @@
   }
 
   /* ---------- views ---------- */
-  function renderVandaag() {
-    const td = today();
-    const all = tasks();
-    const now = all.filter((t) => t.d === td);
-    const lateAll = all.filter((t) => t.d < td && !S.done[t.id]);
-    const recentFrom = addDays(td, -7);
-    const late = lateAll.filter((t) => t.d >= recentFrom);
-    const older = lateAll.length - late.length;
-    const future = all.filter((t) => t.d > td);
-    const nextDay = future.length ? future[0].d : null;
-    const next = nextDay ? future.filter((t) => t.d === nextDay) : [];
-    const doneNow = now.filter((t) => S.done[t.id]).length;
-    const minLeft = now.filter((t) => !S.done[t.id]).reduce((a, t) => a + (t.min || 0), 0);
-    const exams = examsOn(td);
-
-    let h = `<section class="card hero">
-      <div class="muted small">${esc(fmtLong(td))}</div>
-      <div class="big">${now.length ? (doneNow === now.length ? "Alles van vandaag is af." : `${now.length - doneNow} ${now.length - doneNow === 1 ? "taak" : "taken"} te gaan, ongeveer ${minLeft} min`) : "Vandaag staat er niets gepland."}</div>
-      ${now.length ? `<div class="bar"><i style="width:${Math.round((doneNow / now.length) * 100)}%"></i></div>` : ""}
-    </section>`;
-
-    if (exams.length) h += `<h2>Toets vandaag</h2>` + exams.map((v) => examHTML(v, S.exams[v.id])).join("");
-    if (now.length) h += `<h2>Vandaag <span class="count">${now.length}</span></h2>` + now.map((t) => taskHTML(t)).join("");
-    if (late.length) {
-      h += `<h2>Blijven liggen <span class="count">${late.length}</span></h2>`
-        + late.map((t) => taskHTML(t)).join("")
-        + (late.length > 1 ? `<div class="row" style="margin-bottom:10px"><button class="btn" data-act="late-to-today">Deze ${late.length} naar vandaag</button></div>` : "");
-    }
-    if (older) h += `<p class="small muted" style="margin:8px 4px">Nog ${older} oudere ${older === 1 ? "taak staat" : "taken staan"} open. Bekijk ze bij Planning en kies wat nog zin heeft.</p>`;
-    if (next.length) h += `<h2>Hierna: ${esc(fmtLong(nextDay))} <span class="count">&middot; ${relDay(nextDay)}</span></h2>` + next.map((t) => taskHTML(t)).join("");
-    if (!now.length && !lateAll.length && !next.length) {
-      h += `<div class="card celebrate"><div class="big">Alles is gedaan.</div><p class="muted">Succes met je toetsen.</p></div>`;
-    }
-    view.innerHTML = h;
-  }
-
   function renderPlanning() {
     const td = today();
     let list = tasks();
@@ -183,44 +147,70 @@
     return { ls, tk, combined: Math.round(((ls + tk) / 2) * 100) };
   }
 
+  function vakTasksHTML(vakId) {
+    const vt = tasks().filter((t) => t.vak === vakId);
+    const open = vt.filter((t) => !S.done[t.id]);
+    const done = vt.filter((t) => S.done[t.id]);
+    let h = `<div class="sec-h"><b>Te doen</b><span class="muted small">${open.length} open &middot; ${done.length} af</span></div>`;
+    h += open.length ? open.map((t) => taskHTML(t, { showDate: true })).join("") : `<div class="empty small">Niets meer open voor dit vak.</div>`;
+    if (done.length) h += `<details class="done-list" data-key="d-${vakId}"><summary>Afgerond (${done.length})</summary>${done.map((t) => taskHTML(t, { showDate: true })).join("")}</details>`;
+    h += `<button class="btn add-vak" data-act="add-vak" data-v="${vakId}">+ Eigen taak toevoegen</button>`;
+    return h;
+  }
+
   function renderVakken() {
+    const td = today();
+    const toGo = diffDays(td, TOETSWEEK.start);
     const ordered = VAKKEN.filter((v) => S.exams[v.id]?.d).sort((a, b) => (S.exams[a.id].d + (S.exams[a.id].tijd || "")).localeCompare(S.exams[b.id].d + (S.exams[b.id].tijd || "")));
     let h = `<section class="card ${ordered.length ? "" : "notice"}">
-      <b>Toetsrooster</b>
+      <b>${toGo > 0 ? `Toetsweek begint ${esc(fmtLong(TOETSWEEK.start))}` : "Toetsweek"}</b>
       ${ordered.length
         ? `<div style="margin-top:8px">${ordered.map((v) => `<div class="ls" style="--vk:${v.kleur}"><span class="chip vak">${v.kort}</span><label>${esc(fmtLong(S.exams[v.id].d))}${S.exams[v.id].tijd ? " &middot; " + esc(S.exams[v.id].tijd) : ""}</label></div>`).join("")}</div>`
-        : `<p class="muted small" style="margin:6px 0 0">Het rooster stond op ${esc(fmt(TOETSWEEK.verzameld))} nog niet op itslearning. Toetsweek: ${esc(fmtLong(TOETSWEEK.start))} t/m ${esc(fmtLong(TOETSWEEK.eind))}. Vul per vak de datum in zodra je hem weet: de app plant dan automatisch een laatste herhaling op de dag ervoor.</p>`}
+        : `<p class="muted small" style="margin:6px 0 0">T/m ${esc(fmtLong(TOETSWEEK.eind))}. Het rooster per dag is nog niet bekend. Vul bij elk vak de toetsdatum in zodra je hem weet: de app plant dan zelf een laatste herhaling op de dag ervoor.</p>`}
+      <p class="muted small" style="margin:8px 0 0">Klap een vak open, vink af wat je gedaan hebt en plan zelf leerstof in.</p>
     </section>`;
 
     for (const v of VAKKEN) {
       const p = vakProgress(v);
       const ex = S.exams[v.id] || {};
-      h += `<details class="card vak-card" style="--vk:${v.kleur}" data-vak="${v.id}">
+      const openN = tasks().filter((t) => t.vak === v.id && !S.done[t.id]).length;
+      h += `<details class="card vak-card" style="--vk:${v.kleur}" data-vak="${v.id}" data-key="v-${v.id}">
         <summary class="vak-top">
           <div class="ring" style="--p:${p.combined};--c:${v.kleur}"><span>${p.combined}%</span></div>
           <div style="min-width:0">
             <div class="name">${esc(v.naam)}</div>
             <div class="small muted">${esc(v.toets)}</div>
-            <div style="margin-top:4px"><span class="status ${v.status}">${v.status}</span>${ex.d ? ` <span class="chip">${esc(fmt(ex.d))}</span>` : ""}</div>
+            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${ex.d ? `<span class="chip">toets ${esc(fmt(ex.d))}</span>` : ""}<span class="chip">${openN} te doen</span>${v.status !== "bevestigd" ? `<span class="status ${v.status}">${v.status}</span>` : ""}</div>
           </div>
           <span class="chev" aria-hidden="true">&#9654;</span>
         </summary>
-        <div class="row">
+        ${vakTasksHTML(v.id)}
+        <div class="sec-h"><b>Leerstof: wat beheers je al?</b></div>
+        ${v.leerstof.map((l) => {
+          const planned = S.custom.filter((c) => c.ls === l.id);
+          return `<div class="ls ${S.ls[l.id] ? "ok" : ""}">
+            <input type="checkbox" id="ls-${l.id}" data-act="ls" data-id="${l.id}" ${S.ls[l.id] ? "checked" : ""}>
+            <label for="ls-${l.id}">${esc(l.t)}${planned.length ? ` <span class="chip">gepland ${esc(fmt(planned[planned.length - 1].d))}</span>` : ""}</label>
+            <button class="plan-btn" data-act="plan-ls" data-id="${l.id}" data-v="${v.id}" aria-label="${esc(l.t)} inplannen">Plan</button></div>`;
+        }).join("")}
+        <div class="row" style="margin-top:12px">
           <div class="field" style="flex:2;margin:0"><label for="ex-${v.id}">Toetsdatum</label>
             <input type="date" id="ex-${v.id}" data-act="exam-d" data-v="${v.id}" value="${esc(ex.d || "")}" min="${TOETSWEEK.start}" max="${TOETSWEEK.eind}"></div>
           <div class="field" style="flex:1;margin:0"><label for="ext-${v.id}">Tijd</label>
             <input type="time" id="ext-${v.id}" data-act="exam-t" data-v="${v.id}" value="${esc(ex.tijd || "")}"></div>
         </div>
-        <div style="margin-top:12px"><b class="small">Leerstof: wat beheers je al?</b></div>
-        ${v.leerstof.map((l) => `<div class="ls ${S.ls[l.id] ? "ok" : ""}">
-            <input type="checkbox" id="ls-${l.id}" data-act="ls" data-id="${l.id}" ${S.ls[l.id] ? "checked" : ""}>
-            <label for="ls-${l.id}">${esc(l.t)}</label></div>`).join("")}
         ${v.tips?.length ? `<ul class="tips">${v.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
         <div class="field"><label for="nt-${v.id}">Notities</label>
           <textarea id="nt-${v.id}" data-act="note" data-v="${v.id}" placeholder="Bijvoorbeeld: wat de docent nog zei">${esc(S.notes[v.id] || "")}</textarea></div>
         <div class="src">Bron: ${esc(v.bron)}</div>
       </details>`;
     }
+    const algOpen = tasks().filter((t) => t.vak === "alg" && !S.done[t.id]).length;
+    h += `<details class="card vak-card" style="--vk:${ALGEMEEN.kleur}" data-vak="alg" data-key="v-alg">
+        <summary class="vak-top"><div style="min-width:0"><div class="name">Algemeen</div><div class="small muted">Rooster navragen, app instellen, laatste check</div>
+        <div style="margin-top:4px"><span class="chip">${algOpen} te doen</span></div></div><span class="chev" aria-hidden="true">&#9654;</span></summary>
+        ${vakTasksHTML("alg")}
+      </details>`;
     h += `<p class="muted small" style="margin:14px 4px">Techniek, muziek, kunstvakken en LO: in itslearning niets gevonden voor deze toetsweek.</p>`;
     view.innerHTML = h;
   }
@@ -283,11 +273,13 @@
     }
   }
 
-  const TITLES = { vandaag: "Vandaag", planning: "Planning", vakken: "Vakken", voortgang: "Voortgang" };
+  const TITLES = { planning: "Planning", vakken: "Vakken", voortgang: "Voortgang" };
   function render() {
     renderCountdown();
     $("#title").textContent = TITLES[tab];
-    ({ vandaag: renderVandaag, planning: renderPlanning, vakken: renderVakken, voortgang: renderVoortgang })[tab]();
+    const open = [...document.querySelectorAll("details[open][data-key]")].map((d) => d.dataset.key);
+    ({ planning: renderPlanning, vakken: renderVakken, voortgang: renderVoortgang })[tab]();
+    open.forEach((k) => { const d = document.querySelector(`details[data-key="${k}"]`); if (d) d.open = true; });
   }
 
   /* ---------- sheets ---------- */
@@ -346,8 +338,8 @@
     });
   }
 
-  function addSheet() {
-    const def = tab === "vakken" ? ($("details[open]")?.dataset.vak || "alg") : (S.filter !== "alle" ? S.filter : "alg");
+  function addSheet(defVak) {
+    const def = defVak || (tab === "vakken" ? ($("details.vak-card[open]")?.dataset.vak || "alg") : (S.filter !== "alle" ? S.filter : "alg"));
     openSheet(`
       <h3>Taak toevoegen</h3>
       <div class="field"><label for="nt">Wat ga je doen?</label><input id="nt" name="t" required maxlength="120" placeholder="Bijvoorbeeld: woordjes K2 overhoren"></div>
@@ -364,6 +356,29 @@
         if (!t) return false;
         S.custom.push({ id: "c" + Date.now().toString(36), t, vak: fd.get("vak"), d: fd.get("d"), min: Number(fd.get("min")) || 0, info: String(fd.get("info") || "").trim() });
         save(); render(); toast("Taak toegevoegd");
+      });
+  }
+
+  function planSheet(lsId, vakId) {
+    const v = vak(vakId);
+    const l = v.leerstof.find((x) => x.id === lsId);
+    const td = today();
+    const def = td < TOETSWEEK.start ? addDays(td, 1) : td;
+    openSheet(`
+      <h3>Inplannen</h3>
+      <div class="small muted">${esc(v.naam)}</div>
+      <div class="field"><label for="pt">Wat ga je doen?</label><input id="pt" name="t" required maxlength="120" value="${esc("Leren: " + l.t)}"></div>
+      <div class="row">
+        <div class="field" style="flex:2"><label for="pd">Wanneer?</label><input id="pd" name="d" type="date" required value="${def}"></div>
+        <div class="field" style="flex:1"><label for="pm">Minuten</label><input id="pm" name="min" type="number" min="5" max="240" step="5" value="30"></div>
+      </div>
+      <div class="row"><button class="btn ghost" value="cancel" formnovalidate>Annuleren</button><button class="btn primary" value="add">Inplannen</button></div>`,
+      (act, fd) => {
+        if (act !== "add") return;
+        const t = String(fd.get("t") || "").trim();
+        if (!t || !fd.get("d")) return false;
+        S.custom.push({ id: "c" + Date.now().toString(36), t, vak: vakId, d: fd.get("d"), min: Number(fd.get("min")) || 0, info: "", ls: lsId });
+        save(); render(); toast(`Ingepland op ${fmt(fd.get("d"))}`);
       });
   }
 
@@ -409,7 +424,7 @@
     view.focus({ preventScroll: true });
   });
 
-  $("#fab").addEventListener("click", addSheet);
+  $("#fab").addEventListener("click", () => addSheet());
 
   view.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act]");
@@ -423,12 +438,8 @@
       if (S.done[id] && navigator.vibrate) navigator.vibrate(15);
     } else if (act === "more" && id) taskSheet(id);
     else if (act === "filter") { S.filter = el.dataset.v; save(); render(); }
-    else if (act === "late-to-today") {
-      const td = today();
-      const from = addDays(td, -7);
-      tasks().filter((t) => t.d < td && t.d >= from && !S.done[t.id]).forEach((t) => (S.moved[t.id] = td));
-      save(); render(); toast("Naar vandaag verplaatst");
-    }
+    else if (act === "add-vak") addSheet(el.dataset.v);
+    else if (act === "plan-ls") planSheet(el.dataset.id, el.dataset.v);
     else if (act === "export") exportSheet();
     else if (act === "import") importSheet();
     else if (act === "reset") {
