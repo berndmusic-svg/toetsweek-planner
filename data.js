@@ -84,9 +84,9 @@ const VAKKEN = [
     naam: "Maatschappijleer",
     kort: "MA",
     kleur: "#8b5cf6",
-    status: "waarschijnlijk",
+    status: "bevestigd",
     toets: "Eindtoets maatschappijleer",
-    bron: "itslearning > MA > Content > Periode B/D > Eindtoets (geen datum vermeld)",
+    bron: "itslearning > MA > Content > Periode B/D > Eindtoets; toetsweek bevestigd door ouder",
     leerstof: [
       { id: "ma-11", t: "1.1" }, { id: "ma-12", t: "1.2" }, { id: "ma-13", t: "1.3" }, { id: "ma-14", t: "1.4" },
       { id: "ma-22", t: "2.2" }, { id: "ma-23", t: "2.3" }, { id: "ma-24", t: "2.4" },
@@ -95,7 +95,6 @@ const VAKKEN = [
     ],
     tips: [
       "Gebruik het MA-werkboek. Let op: van H2 alleen 2.2 t/m 2.4.",
-      "Check bij de docent of de eindtoets echt in de toetsweek valt.",
     ],
   },
   {
@@ -121,9 +120,9 @@ const VAKKEN = [
     naam: "Wiskunde",
     kort: "WI",
     kleur: "#06b6d4",
-    status: "waarschijnlijk",
+    status: "bevestigd",
     toets: "Proefwerk hoofdstuk 5 en 10 (goniometrie)",
-    bron: "itslearning > WI > Content > Periode B (geen datum vermeld)",
+    bron: "itslearning > WI > Content > Periode B; toetsweek bevestigd door ouder",
     leerstof: [
       { id: "wi-5a", t: "H5 opgaven 1 t/m 38 (les 1-3)" },
       { id: "wi-5b", t: "H5 opgaven 39 t/m 73 (les 4-6)" },
@@ -172,7 +171,7 @@ const TAKEN = [
   { id: "t013", d: "2026-12-08", vak: "en", t: "Vraag de docent Engels naar de toetsstof", info: "Staat nog niet op itslearning.", min: 5 },
   { id: "t014", d: "2026-12-09", vak: "ec", t: "PO: foto's voor H4 maken", info: "In eigen tijd, buiten de les.", min: 30 },
   { id: "t015", d: "2026-12-10", vak: "ma", t: "Check: is je MA-werkboek bij voor H1, H2 en H9?", info: "Zo weet je wat je in de vakantie nog moet inhalen.", min: 15 },
-  { id: "t016", d: "2026-12-10", vak: "ma", t: "Vraag: valt de eindtoets in de toetsweek?", info: "En wanneer is de deadline van de PO criminaliteit?", min: 5 },
+  { id: "t016", d: "2026-12-10", vak: "ma", t: "Vraag de deadline van de PO criminaliteit", info: "Staat niet op itslearning.", min: 5 },
   { id: "t017", d: "2026-12-11", vak: "ne", t: "Werkboek schrijfvaardigheid bijwerken", info: "Alles wat nog open staat afmaken.", min: 30 },
   { id: "t018", d: "2026-12-13", vak: "ec", t: "PO Economie in beeld: verder werken", info: "Deadline woensdag 16 december 23:59.", min: 60 },
 

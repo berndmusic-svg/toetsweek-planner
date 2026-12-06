@@ -18,8 +18,8 @@ Verzameld uit itslearning op 6 december 2026.
 | Duits | Leertoets K2 en K3 | K2 woordjes en grammatica blz. 90-92, K3 woordjes en grammatica blz. 130-132 | bevestigd (planning periode 2) |
 | Economie | Toets H3 en H4 | Par. 3.1-3.4 en 4.1-4.4 met de opdrachten uit de planning | bevestigd (planning P2) |
 | Nederlands | Toets schrijfvaardigheid | Zakelijke brief, werkboek schrijfvaardigheid | bevestigd (planner periode B) |
-| Maatschappijleer | Eindtoets | H1 (1.1-1.4), H2 (2.2-2.4), H9 (9.1-9.6) | waarschijnlijk, geen datum vermeld |
-| Wiskunde | Proefwerk H5 en H10 (goniometrie) | H5 opgaven 1-73 + diagnostische toets, H10 opgaven 2-72 + diagnostische toets | waarschijnlijk, geen datum vermeld |
+| Maatschappijleer | Eindtoets | H1 (1.1-1.4), H2 (2.2-2.4), H9 (9.1-9.6) | bevestigd |
+| Wiskunde | Proefwerk H5 en H10 (goniometrie) | H5 opgaven 1-73 + diagnostische toets, H10 opgaven 2-72 + diagnostische toets | bevestigd |
 | Engels | onbekend | Nog niets op itslearning | navragen |
 
 Techniek, muziek, kunstvakken en LO: niets gevonden voor deze toetsweek.
