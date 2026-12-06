@@ -21,6 +21,8 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  // Donderdag en zaterdag zijn geen leerdagen (tot de toetsweek): schuif door naar de eerstvolgende leerdag.
+  const leerdag = (s) => { const vrij = TOETSWEEK.vrijeDagen || []; let d = s; while (d < TOETSWEEK.start && vrij.includes(parse(d).getDay())) d = addDays(d, 1); return d; };
   const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
   const override = new URLSearchParams(location.search).get("vandaag");
   const today = () => (override && /^\d{4}-\d{2}-\d{2}$/.test(override) ? override : iso(new Date()));
@@ -86,6 +88,7 @@
           ${opts.showDate && !late ? `<span class="chip">${esc(fmt(t.d))}</span>` : ""}
           ${t.kind === "eigen" ? `<span class="chip">eigen taak</span>` : ""}
         </div>
+        ${t.waar ? `<div class="t-waar"><b>Waar:</b> ${esc(t.waar)}</div>` : ""}
         ${t.info ? `<div class="t-info">${esc(t.info)}</div>` : ""}
       </div>
       <button class="more" data-act="more" aria-label="Opties voor ${esc(t.t)}">&#8942;</button>
@@ -190,7 +193,7 @@
           const planned = S.custom.filter((c) => c.ls === l.id);
           return `<div class="ls ${S.ls[l.id] ? "ok" : ""}">
             <input type="checkbox" id="ls-${l.id}" data-act="ls" data-id="${l.id}" ${S.ls[l.id] ? "checked" : ""}>
-            <label for="ls-${l.id}">${esc(l.t)}${planned.length ? ` <span class="chip">gepland ${esc(fmt(planned[planned.length - 1].d))}</span>` : ""}</label>
+            <label for="ls-${l.id}">${esc(l.t)}${planned.length ? ` <span class="chip">gepland ${esc(fmt(planned[planned.length - 1].d))}</span>` : ""}${l.waar ? `<span class="ls-waar">${esc(l.waar)}</span>` : ""}</label>
             <button class="plan-btn" data-act="plan-ls" data-id="${l.id}" data-v="${v.id}" aria-label="${esc(l.t)} inplannen">Plan</button></div>`;
         }).join("")}
         <div class="row" style="margin-top:12px">
@@ -207,7 +210,7 @@
     }
     const algOpen = tasks().filter((t) => t.vak === "alg" && !S.done[t.id]).length;
     h += `<details class="card vak-card" style="--vk:${ALGEMEEN.kleur}" data-vak="alg" data-key="v-alg">
-        <summary class="vak-top"><div style="min-width:0"><div class="name">Algemeen</div><div class="small muted">Rooster navragen, app instellen, laatste check</div>
+        <summary class="vak-top"><div style="min-width:0"><div class="name">Algemeen</div><div class="small muted">Rooster en toetsstof Engels navragen, laatste check</div>
         <div style="margin-top:4px"><span class="chip">${algOpen} te doen</span></div></div><span class="chev" aria-hidden="true">&#9654;</span></summary>
         ${vakTasksHTML("alg")}
       </details>`;
@@ -312,7 +315,7 @@
       ${t.info ? `<p class="muted">${esc(t.info)}</p>` : ""}
       <div class="row" style="margin-top:12px">
         <button class="btn" value="today">Naar vandaag</button>
-        <button class="btn" value="tomorrow">Een dag later</button>
+        <button class="btn" value="tomorrow">Volgende leerdag</button>
       </div>
       <div class="field"><label for="mv">Verplaats naar datum</label><input type="date" id="mv" name="d" value="${t.d}"></div>
       <div class="row">
@@ -324,7 +327,7 @@
         <button class="btn ghost" value="cancel" formnovalidate>Sluiten</button>
       </div>`, (act, fd) => {
       if (act === "today") S.moved[id] = today();
-      else if (act === "tomorrow") S.moved[id] = addDays(t.d, 1);
+      else if (act === "tomorrow") S.moved[id] = leerdag(addDays(t.d, 1));
       else if (act === "move") { const d = fd.get("d"); if (d) S.moved[id] = d; }
       else if (act === "reset") delete S.moved[id];
       else if (act === "delete") {
@@ -348,13 +351,14 @@
         <div class="field" style="flex:1"><label for="nm">Minuten</label><input id="nm" name="min" type="number" min="5" max="240" step="5" value="30"></div>
       </div>
       <div class="field"><label for="nd">Datum</label><input id="nd" name="d" type="date" required value="${today()}"></div>
+      <div class="field"><label for="nw">Waar vind je het? (mag leeg)</label><input id="nw" name="waar" maxlength="160" placeholder="Bijvoorbeeld: Duitsboek blz. 90 t/m 92"></div>
       <div class="field"><label for="ni">Toelichting (mag leeg)</label><input id="ni" name="info" maxlength="200"></div>
       <div class="row"><button class="btn ghost" value="cancel" formnovalidate>Annuleren</button><button class="btn primary" value="add">Toevoegen</button></div>`,
       (act, fd) => {
         if (act !== "add") return;
         const t = String(fd.get("t") || "").trim();
         if (!t) return false;
-        S.custom.push({ id: "c" + Date.now().toString(36), t, vak: fd.get("vak"), d: fd.get("d"), min: Number(fd.get("min")) || 0, info: String(fd.get("info") || "").trim() });
+        S.custom.push({ id: "c" + Date.now().toString(36), t, vak: fd.get("vak"), d: fd.get("d"), min: Number(fd.get("min")) || 0, info: String(fd.get("info") || "").trim(), waar: String(fd.get("waar") || "").trim() });
         save(); render(); toast("Taak toegevoegd");
       });
   }
@@ -363,7 +367,7 @@
     const v = vak(vakId);
     const l = v.leerstof.find((x) => x.id === lsId);
     const td = today();
-    const def = td < TOETSWEEK.start ? addDays(td, 1) : td;
+    const def = td < TOETSWEEK.start ? leerdag(addDays(td, 1)) : td;
     openSheet(`
       <h3>Inplannen</h3>
       <div class="small muted">${esc(v.naam)}</div>
@@ -377,7 +381,7 @@
         if (act !== "add") return;
         const t = String(fd.get("t") || "").trim();
         if (!t || !fd.get("d")) return false;
-        S.custom.push({ id: "c" + Date.now().toString(36), t, vak: vakId, d: fd.get("d"), min: Number(fd.get("min")) || 0, info: "", ls: lsId });
+        S.custom.push({ id: "c" + Date.now().toString(36), t, vak: vakId, d: fd.get("d"), min: Number(fd.get("min")) || 0, info: "", waar: l.waar || "", ls: lsId });
         save(); render(); toast(`Ingepland op ${fmt(fd.get("d"))}`);
       });
   }

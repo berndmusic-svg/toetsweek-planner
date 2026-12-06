@@ -223,3 +223,9 @@ details[open] .chev { transform: rotate(90deg); }
 .plan-btn { flex: none; border: 1px solid var(--line); background: var(--card2); border-radius: 10px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 600; color: var(--text); }
 .ls .chip { margin-left: 4px; }
 .ls.ok .chip { text-decoration: none; }
+
+/* vindplaats */
+.t-waar { margin-top: 6px; font-size: 14px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--vk, var(--accent)) 14%, #0d1430); border: 1px solid color-mix(in srgb, var(--vk, var(--accent)) 35%, transparent); }
+.t-waar b { color: var(--vk, var(--accent)); filter: brightness(1.25); }
+.ls-waar { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.ls.ok .ls-waar { text-decoration: none; }

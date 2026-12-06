@@ -6,33 +6,25 @@ Mobielvriendelijke planner voor toetsweek 2 (3TL, schooljaar 2026-2027): dagplan
 
 Dinsdag 12 januari t/m dinsdag 19 januari 2027. Lessen weer vanaf woensdag 20 januari. Kerstvakantie 19 december t/m 3 januari.
 
+De planning begint op maandag 7 december met korte taken en wordt richting de toetsweek langer. Op donderdag en zaterdag staat er niets gepland.
+
 Het rooster (welke toets op welke dag) stond op 6 december 2026 nog niet op itslearning. Vul de data in bij **Vakken** zodra het bekend is; de app plant dan zelf een laatste herhaling op de dag ervoor.
 
 ## Wat er geleerd moet worden
 
-Verzameld uit itslearning op 6 december 2026.
+Verzameld uit itslearning op 6 december 2026. De app bevat alleen leerwerk voor de toetsweek: PO's en maakopdrachten staan er bewust niet in. Bij elke taak staat waar je het vindt.
 
-| Vak | Toets | Leerstof | Zekerheid |
-|---|---|---|---|
-| Aardrijkskunde | Proefwerk H3 Bronnen van energie | De brug 1-3, par. 3.1-3.4, begrippen blz. 99, powerpoint en filmpjes uit de planner, oefentoetsen digitaal boek, examentraining blz. 100-103 | bevestigd (planner week 02) |
-| Duits | Leertoets K2 en K3 | K2 woordjes en grammatica blz. 90-92, K3 woordjes en grammatica blz. 130-132 | bevestigd (planning periode 2) |
-| Economie | Toets H3 en H4 | Par. 3.1-3.4 en 4.1-4.4 met de opdrachten uit de planning | bevestigd (planning P2) |
-| Nederlands | Toets schrijfvaardigheid | Zakelijke brief, werkboek schrijfvaardigheid | bevestigd (planner periode B) |
-| Maatschappijleer | Eindtoets | H1 (1.1-1.4), H2 (2.2-2.4), H9 (9.1-9.6) | bevestigd |
-| Wiskunde | Proefwerk H5 en H10 (goniometrie) | H5 opgaven 1-73 + diagnostische toets, H10 opgaven 2-72 + diagnostische toets | bevestigd |
-| Engels | onbekend | Nog niets op itslearning | navragen |
+| Vak | Toets | Leerstof en vindplaats |
+|---|---|---|
+| Aardrijkskunde | Proefwerk H3 Bronnen van energie | De brug 1-3 (digitale boek), par. 3.1-3.4 (AK-boek H3), begrippen blz. 99, examentraining blz. 100-103, powerpoint (planner week 49), filmpjes (Content, Periode B H3), oefentoetsen digitale boek |
+| Duits | Leertoets K2 en K3 | Woordjes en grammatica K2 blz. 90-92, K3 blz. 130-132 |
+| Economie | Toets H3 en H4 | Par. 3.1-3.4 en 4.1-4.4; opdrachten per paragraaf vanaf blz. 74, 78, 82, 86, 106, 110, 114, 118 |
+| Maatschappijleer | Eindtoets | Lesboek + werkboek: 1.1 blz. 4-5, 1.2 blz. 6-7, 1.3 blz. 8-11, 1.4 blz. 12-13, H1 samenvatting en begrippen blz. 16-17; 2.2 blz. 20-21, 2.3 blz. 22-25, 2.4 blz. 26-27, H2 samenvatting en begrippen blz. 29-31; 9.1 blz. 166-168, 9.2 blz. 169-171, 9.3 blz. 173-174, 9.4 blz. 175-178, 9.5 blz. 180-182, 9.6 blz. 184-186, H9 samenvatting en begrippen blz. 188-191 |
+| Nederlands | Toets schrijfvaardigheid | Zakelijke brief: werkboek schrijfopdrachten (planner periode B), één oefenbrief |
+| Wiskunde | Proefwerk H5 en H10 (goniometrie) | Uitleg H5 en H10, diagnostische toets H5 (1-13) en H10 (1-14) als oefenproefwerk |
+| Engels | onbekend | Navragen bij de docent |
 
 Techniek, muziek, kunstvakken en LO: niets gevonden voor deze toetsweek.
-
-## Deadlines vóór de toetsweek
-
-| Wanneer | Wat |
-|---|---|
-| week 50 (7-11 dec) | Duits: toets luister- en leesvaardigheid |
-| wo 16 dec, 23:59 | Economie: PO Economie in beeld inleveren |
-| week 51 | Duits: Supergruppenbrief K3 |
-| week 1 (4-8 jan) | Aardrijkskunde: PO Bronnen van energie inleveren; Duits: Supergruppenbrief K4 |
-| onbekend | Maatschappijleer: PO criminaliteit |
 
 ## Aanpassen
 
@@ -48,6 +40,6 @@ python -m http.server 5178
 
 Open daarna `http://localhost:5178`.
 
-## Op de telefoon zetten
+## Online
 
-De app moet via https bereikbaar zijn. Bijvoorbeeld met Cloudflare Pages gekoppeld aan deze repo (geen build-stap, uitvoermap `/`). Open de link op de telefoon en kies "Toevoegen aan beginscherm". Houd de repo privé.
+De app staat via GitHub Pages op https://berndmusic-svg.github.io/toetsweek-planner/. Open de link op de telefoon en kies "Toevoegen aan beginscherm". De repo is openbaar; er staan bewust geen namen in.
