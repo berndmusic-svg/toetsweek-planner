@@ -1,5 +1,5 @@
 // Offline cache. Verhoog VERSION bij elke wijziging zodat telefoons de nieuwe versie ophalen.
-const VERSION = "tw2-v5";
+const VERSION = "tw2-v6";
 const FILES = ["./", "index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
